@@ -9,17 +9,19 @@ star_builder部分灵感参考ruby on rails
 - 集成配置模块，集中管理所有配置信息。
 - 离线任务管理，同一web服务下的离线任务，轻松复用web模块定义的model, service等等可注入对象。模板一键创建。
 - 集成IPython交互式命令行工具，自动注入model, service等对象。提供异步代码执行能力，轻松调试各模块。
-目录
-Quick Start
-star_builder项目组成
-model的使用方法
-model component 使用方法
-controller使用方法
-service使用方法
-session使用方法
-增强apistar路由
-错误码处理
-配置信息管理
-自定义模板任务
-solo任务(离线任务)
-使用集成的IPython进行异步代码的调试
+
+## 目录
+
+- Quick Start
+- star_builder项目组成
+- model的使用方法
+- model component 使用方法
+- controller使用方法
+- service使用方法
+- session使用方法
+- 增强apistar路由
+- 错误码处理
+- 配置信息管理
+- 自定义模板任务
+- solo任务(离线任务)
+- 使用集成的IPython进行异步代码的调试
