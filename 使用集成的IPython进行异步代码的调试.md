@@ -1,7 +1,7 @@
 从0.6.0开始，star-builder提供IPython集成，并赋予了在IPython中执行异步代码的能力。可以通过同步的方式调试异步代码。
 
 使用apistar-console进行IPython
-```
+```python
 ➜  blog git:(dev_star) ✗ apistar-console
 Python 3.6.5 (default, Apr  5 2018, 11:02:32)
 Type 'copyright', 'credits' or 'license' for more information
