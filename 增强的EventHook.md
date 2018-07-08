@@ -13,4 +13,4 @@ class SessionHook(Hook):
 ```
 通过上述代码，可以实现在请求之初验证是否登录，并返回指定的响应信息。
 
-同时，star_builder增加了event hook的自动发现机制，通过继承Hook，来自动发现所有自定义Hook。对所有event hook增加类属性order，可以对event hook进行排序。
+同时，star_builder增加了event hook的自动发现机制，通过继承Hook，来自动发现所有自定义Hook。为event hook增加类属性order，可以对其进行排序。
