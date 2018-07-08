@@ -18,7 +18,7 @@ test1、test2 已创建。
 可以一次创建多个solo 任务，但solo_app是共用的，而start_soloapp.sh是加载了paas环境的启动脚本。
 
 让我们看一下执行选项。
-```python
+```bash
 ➜  blog git:(dev_star) ✗ python solo_app.py -h
 usage: solo_app.py [-h] {searcher,test1,test2,import} ...
 
