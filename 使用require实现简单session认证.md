@@ -14,4 +14,4 @@ def require(
     :return:
     """
 ```
-正如注释所示，我们可以用来验证session中的user属性是否为真，否则认为用户没有登录。container_cls必须是可注入的。此装饰器可以被用到action或hook的三种on_方法中。
+正如注释所示，我们可以用来验证session中的user属性是否为真，否则认为用户没有登录。container_cls必须是可注入的。此装饰器可以被用到action或hook的三种on_方法中。require装饰器必须是最里层的装饰器。
