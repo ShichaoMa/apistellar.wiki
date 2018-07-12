@@ -1,0 +1,1 @@
+star_builder提供了一个require装饰器来
