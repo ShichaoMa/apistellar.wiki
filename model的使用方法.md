@@ -144,7 +144,7 @@ print(b.ipads[1].price)
 从star_builder==0.7.9开始，validator支持使用一个Proxy类代理一个model子类。使用这种方式比直接在父类使用子类做为属性要优越许多，可以声明不同的代理对象来获取不同的子类实现效果。如：
 ```
 class Subject(Type):
-    id = validators.String()
+    id = validators.String(allow_null=True)
  
  
 class Student(Type):
