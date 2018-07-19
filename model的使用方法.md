@@ -139,6 +139,24 @@ b = Box(box, force_format=True)
 print(b.ipads[1].price)
 
 ```
+
+### 使用Proxy代理一个model子类
+从star_builder==0.7.9开始，validator支持使用一个Proxy类代理一个model子类。使用这种方式比直接在父类使用子类做为属性要优越许多，可以声明不同的代理对象来获取不同的子类实现效果。如：
+```
+class Subject(Type):
+    id = validators.String()
+ 
+ 
+class Student(Type):
+    name = validators.String()
+    subject = validators.Proxy(Subject, allow_null=True)
+ 
+ 
+class Teacher(Type):
+    name = validators.String()
+    subject = validators.Proxy(Subject, default=Subject)
+```
+
 ### model属性获取
 AsyncType的子类拥有异步隐式从数据库获取属性的能力，只需要定义load方法
 ```python
