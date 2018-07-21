@@ -9,13 +9,12 @@
 ➜  blog git:(dev_star) ✗ apistar-create solo searcher
 /Users/mashichao/projects/py3/blog/blog/solo_app.py已存在，是否覆盖y/n?n
 searcher 已创建。
-➜  blog git:(dev_star) ✗ paas-create
 ➜  blog git:(dev_star) ✗ apistar-create solo test1 test2
 /Users/mashichao/projects/py3/blog/blog/solo_app.py已存在，是否覆盖y/n?n
 /Users/mashichao/projects/py3/blog/blog/solo_app.py已存在，是否覆盖y/n?n
 test1、test2 已创建。
 ```
-可以一次创建多个solo 任务，但solo_app是共用的，而start_soloapp.sh是加载了paas环境的启动脚本。
+可以一次创建多个solo任务，但solo_app是共用的。
 
 让我们看一下执行选项。
 ```bash
