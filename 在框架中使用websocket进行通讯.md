@@ -69,3 +69,5 @@ Got total data: hello,world!
 Websocket of /test/websocket1 disconnect.
 ```
 此外，websocket使用的action方法，可以完美结合star_builder的依赖注入特性。使用编程变的更加简单。
+
+参考资料 [ASGI协议](https://github.com/django/asgiref/blob/master/specs/www.rst)
