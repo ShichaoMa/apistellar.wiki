@@ -1,5 +1,6 @@
 从star_builder==0.9.0开始，架构开始支持websocket，你可以很方便的使用websocket。
-你可以像使用普通http action一样使用一个websocket action，如：
+
+你可以像使用普通http action一样创建一个websocket action，如：
 ```python
 @websocket("/test/websocket")
 async def receive(message, path: Path):
@@ -15,7 +16,7 @@ ws.send("hello,")
 ws.send("world!")
 ws.close()
 ````
-我们会在服务端打印如下信息：
+服务端会打印如下信息：
 ```
 DEBUG:websocket:Websocket of /test/websocket connect.
 DEBUG:websockets.protocol:server << Frame(fin=True, opcode=1, data=b'hello,')
