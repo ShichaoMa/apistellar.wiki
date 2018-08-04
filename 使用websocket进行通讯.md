@@ -1,5 +1,5 @@
 从star_builder==0.9.0开始，架构开始支持websocket，你可以很方便的使用websocket。
-
+<br>
 你可以像使用普通http action一样创建一个websocket action，如：
 ```python
 @websocket("/test/websocket")
