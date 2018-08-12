@@ -227,6 +227,7 @@ async def show(file: File, service: S3Service):
 class TagsFormat(BaseFormat):
 
     type = list
+    name = "tags"
 
     def is_native_type(self, value):
         return isinstance(value, self.type)
@@ -244,8 +245,6 @@ class TagsFormat(BaseFormat):
         if isinstance(value, str):
             value = value.split(",")
         return ",".join(value)
-
-validators.FORMATS["tags"] = TagsFormat()
 
 class Tags(validators.String):
     def __init__(self, **kwargs):
