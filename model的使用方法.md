@@ -252,5 +252,3 @@ class Tags(validators.String):
 
 ```
 通过以上代码，我们就创建一个Tags字段，并可以满足我们最初的需求。
-### 更多建议
-我推荐在model中定义数据库操作方法，通过init classmethod来初始化数据库链接
