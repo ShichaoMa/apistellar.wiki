@@ -51,7 +51,8 @@ user、group 已创建。
 创建两个model
 ```
 ➜  erp apistar-create model -h
-usage: apistar-create model [-h] [-t TEMPLATES] -n NAME [-p PATH]
+usage: apistar-create model [-h] [-t TEMPLATES] [-d DRIVER] -n NAME [-p PATH]
+                            [-a]
                             [fields [fields ...]]
 
 positional arguments:
@@ -61,8 +62,11 @@ optional arguments:
   -h, --help            show this help message and exit
   -t TEMPLATES, --templates TEMPLATES
                         模板路径.
+  -d DRIVER, --driver DRIVER
+                        驱动 eg：pymongo:MongoClient
   -n NAME, --name NAME  models名称
   -p PATH, --path PATH  所属服务路径 eg: article/comment
+  -a, --async           是否拥有异步获取属性的能力
 ➜  erp apistar-create model -n user -p user id:integer name:string created_at:datetime updated_at:datetime
 user 已创建。
 ➜  erp apistar-create model -n group -p group id:integer name:string created_at:datetime updated_at:datetime
