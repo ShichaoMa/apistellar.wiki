@@ -108,7 +108,7 @@ class UserController(Controller):
 ```
 打开user/user.py
 ```
-from star_builder import Type, validators, Component
+from star_builder import Type, validators, ModelFactory, inject
 
 
 class User(Type):
@@ -118,14 +118,14 @@ class User(Type):
     updated_at = validators.DateTime()
 
 
-class UserComponent(Component):
+class UserFactory(ModelFactory):
 
-    async def resolve(self) -> User:
-        pass
+    async def product(self) -> User:
+        return User()
 ```
-我们修改resolve函数
+我们修改product函数
 ```
-from star_builder import Type, validators, Component
+from star_builder import Type, validators, ModelFactory, inject
 from apistar import http
 
 
@@ -136,9 +136,9 @@ class User(Type):
     updated_at = validators.DateTime()
 
 
-class UserComponent(Component):
+class UserFactory(ModelFactory):
 
-    async def resolve(self, name: http.QueryParam) -> User:
+    async def product(self, name: http.QueryParam) -> User:
         return User(name=name)
 ```
 执行以下命令
