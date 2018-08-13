@@ -123,7 +123,7 @@ class User(Type):
 
 
 class UserFactory(ModelFactory):
-
+    model = User
     async def product(self) -> User:
         return User()
 ```
