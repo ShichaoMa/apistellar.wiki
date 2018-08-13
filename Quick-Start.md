@@ -141,7 +141,7 @@ class User(Type):
 
 
 class UserFactory(ModelFactory):
-
+    model = User
     async def product(self, name: http.QueryParam) -> User:
         return User(name=name)
 ```
