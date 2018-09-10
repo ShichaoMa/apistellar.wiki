@@ -88,7 +88,7 @@ group 已创建。
 打开user/\_\_init\_\_.py
 ```
 from apistar import http
-from star_builder import Controller, route, get, post
+from apistellar import Controller, route, get, post
 
 
 @route("/user")
@@ -98,7 +98,7 @@ class UserController(Controller):
 我们加入以下代码
 ```
 from apistar import http
-from star_builder import Controller, route, get, post
+from apistellar import Controller, route, get, post
 
 from .user import User
 
@@ -112,7 +112,7 @@ class UserController(Controller):
 ```
 打开user/user.py
 ```
-from star_builder import Type, validators, ModelFactory, inject
+from apistellar import Type, validators, ModelFactory, inject
 
 
 class User(Type):
@@ -129,7 +129,7 @@ class UserFactory(ModelFactory):
 ```
 我们修改product函数
 ```
-from star_builder import Type, validators, ModelFactory, inject
+from apistellar import Type, validators, ModelFactory, inject
 from apistar import http
 
 
@@ -155,7 +155,7 @@ view:usercontroller:hello                GET     /user/                         
 ```
 ➜  erp cd ..
 ➜  erp python web_app.py
-DEBUG:star_builder.app:Route method: GET, url: /user/ to view:usercontroller:hello.
+DEBUG:apistellar.app:Route method: GET, url: /user/ to view:usercontroller:hello.
 DEBUG:asyncio:Using selector: KqueueSelector
 * Uvicorn running on http://127.0.0.1:8000 🦄 (Press CTRL+C to quit)
 INFO:root:Started worker [65783]
