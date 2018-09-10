@@ -47,7 +47,7 @@ usage: solo_app.py import [-h] [--settings SETTINGS] paths [paths ...]
 ```
 生成的solo任务类定义在任务同名包的__init__.py中。格式如下：
 ```python
-from star_builder import Solo
+from apistellar import Solo
 
 
 class Searcher(Solo):
@@ -82,7 +82,7 @@ class Searcher(Solo):
 ```
 我们可以按注释提示编写相应代码，如下所示。
 ```python
-from star_builder import Solo
+from apistellar import Solo
 
 from ..lib import Sqlite
 from ..article.article import Article
