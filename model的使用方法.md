@@ -1,7 +1,7 @@
 ### model的定义
 model通常被定义在模块根目录同名的文件中。
 
-star_builder提供了两个Type基类以供继承，Type和AsyncType，AsyncType提供了异步获取属性值的能力。稍后会介绍。
+apistellar提供了两个Type基类以供继承，Type和AsyncType，AsyncType提供了异步获取属性值的能力。稍后会介绍。
 
 model用来定义稳定的数据模型， 并包含一些验证，如
 ```python
@@ -141,7 +141,7 @@ print(b.ipads[1].price)
 ```
 
 ### 使用Proxy代理一个model子类
-从star_builder==0.7.9开始，validator支持使用一个Proxy类代理一个model子类。使用这种方式比直接在父类使用子类做为属性要优越许多，可以声明不同的代理对象来获取不同的子类实现效果。如：
+validator支持使用一个Proxy类代理一个model子类。使用这种方式比直接在父类使用子类做为属性要优越许多，可以声明不同的代理对象来获取不同的子类实现效果。如：
 ```
 class Subject(Type):
     id = validators.String(allow_null=True)
@@ -222,7 +222,7 @@ async def show(file: File, service: S3Service):
 ### 自定义格式化类
 有时我们可能需要复杂数据类型，设想我们需要一个tags字段，在使用一个json进行model初始化时，tags字段可以是这样的：git,python，通过,链接所有tags。但是我们希望在调用format后，我们的model中的tags可以通过model.tags得到["git", "python"]，同时，当我们将model序列化时，tags又能被连接成字符串。
 
-通过继承star_builder.types.format:BaseFormat，我们可以定义Format类，下面我们定义一个TagsFormat来讲解他的用法。
+通过继承apistellar.types.format:BaseFormat，我们可以定义Format类，下面我们定义一个TagsFormat来讲解他的用法。
 ```python
 class TagsFormat(BaseFormat):
 
