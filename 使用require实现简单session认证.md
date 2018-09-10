@@ -1,4 +1,4 @@
-star_builder提供了一个require装饰器来实现简单认证
+apistellar提供了一个require装饰器来实现简单认证
 ```
 def require(
         container_cls=Session,
