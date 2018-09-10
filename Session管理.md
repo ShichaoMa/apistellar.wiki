@@ -1,6 +1,6 @@
-原生的apistar并没有session支持，star_builder将flask的session实现融合到了apistar中，我们可以很轻松的使用session。
+原生的apistar并没有session支持，apistellar将flask的session实现融合到了apistar中，我们可以很轻松的使用session。
 
-通过star_builder构建的项目，session是可以被直接注入的：
+通过apistellar构建的项目，session是可以被直接注入的：
 ```python
 @route("", name="article")
 class ArticleController(Controller):
