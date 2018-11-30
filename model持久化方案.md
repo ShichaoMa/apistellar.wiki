@@ -30,31 +30,34 @@ class FileFactory(ModelFactory):
 
 ### 定义DriverMixin的子类
 ```python
+from apistellar.persistence import DriverMixin, proxy
+ 
+ 
 class SqliteDriverMixin(DriverMixin):
-
     INIT_SQL_FILE = "blog.sql"
     DB_PATH = "db/blog"
-
     store = None  # type: sqlite3.Cursor
-
     @classmethod
     @contextmanager
-    def get_store(cls, **kwargs):
-        pool = ConnectionPool()
-        try:
-            # 获取连接
-            conn = pool.get_conn()
-            # 返回cur对象
-            yield conn.cursor()
-        except Exception as e:
-            # 异常回滚
-            conn.rollback()
-            raise e
-        finally:
-            # 提交操作
-            conn.commit()
-            # 释放
-            pool.release(conn)
+    def get_store(cls, self_or_cls, **callargs):
+        with super(SqliteDriverMixin, cls).get_store(
+            self_or_cls, **callargs) as self_or_cls:
+            pool = ConnectionPool()
+            try:
+                # 获取连接
+                conn = pool.get_conn()
+                # 返回cur对象
+                yield proxy(self_or_cls, prop_name="store", prop=conn.cursor())
+            except Exception as e:
+                # 异常回滚
+                conn.rollback()
+                raise e
+            finally:
+                # 提交操作
+                conn.commit()
+                # 释放
+                pool.release(conn)
+
 ```
 下面来让我们使用这个类，比如我们想在类A中的使用这个类，而类A继承于类B
 ```python
@@ -72,7 +75,7 @@ class A(B, SqliteDriverMixin):
 ```
 上述方法中的store，是conn.cursor()的返回值。每次调用上述方法，都会完成store的管理。
 
-上面方法中的cls, self，并不是原来的类和实例，而是仅在locals作用域存在的唯一的代理对象，所以不会出现不同方法不同实例之间的竞争条件，解决了上面提到的第二个问题。
+上面方法中的cls, self，并不是原来的类和实例，而是仅在locals作用域存在的唯一的代理对象， 其代理了store属性，所以不会出现不同方法不同实例之间的竞争条件，解决了上面提到的第二个问题。
 
 对于Model的创建，通过继承PersistentType，可以让我们省掉 @conn_manager，如：
 ```python
