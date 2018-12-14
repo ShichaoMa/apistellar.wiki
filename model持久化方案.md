@@ -92,7 +92,7 @@ class Article(PersistentType, SqliteDriverMixin):
 DriverMixin在经过几次小迭代之后，已经变的相当灵活。其支持多继承，我们可以同时继承多个DriverMixin子类来获取多种服务的访问能力。多个DriverMixin协同工作时，会创建一个嵌套的proxy对象，通过上述的get_store的实现我们即可以看出这个效果。每个get_store都需要优先调用super()的get_store，这种调用方法保证了在多继承下所有get_store都会被执行，因此可以在层层代理之后获取所有被mixin的服务。
 ### 支持异步的DriverMixin
 DriverMixin的异步能力要从以下两个方面来讲：
-- 业务类中方法是异步的，例如：
+1. 业务类中方法是异步的，例如：
 
 ```python
 class A(B, SqliteDriverMixin):
@@ -101,7 +101,7 @@ class A(B, SqliteDriverMixin):
         ...
 ````
 find_one即可以是同步的，也可以是异步的，
-- get_store被实现成异步
+2. get_store被实现成异步
 这种情况是由于我们可以需要在get_store通过异步的方式获取到要被mixin的服务，比如我们要创建一个mongo mixin， 但是mongo的地址是通过异步的方法获取的。这种情况下get_store只能被实现成一个异步生成器(python3.6+)
 ```python
 class MongoDriverMixin(DriverMixin):
