@@ -100,7 +100,8 @@ class A(B, SqliteDriverMixin):
     async def find_one():
         ...
 ````
-find_one即可以是同步的，也可以是异步的，
+find_one即可以是同步的，也可以是异步的。
+
 2. get_store被实现成异步
 这种情况是由于我们可以需要在get_store通过异步的方式获取到要被mixin的服务，比如我们要创建一个mongo mixin， 但是mongo的地址是通过异步的方法获取的。这种情况下get_store只能被实现成一个异步生成器(python3.6+)
 ```python
