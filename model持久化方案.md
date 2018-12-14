@@ -23,14 +23,14 @@ class FileFactory(ModelFactory):
 所以基于以上情况，寻找一种优雅的持久化方案变的迫不急待。从apistellar==1.0.16起，通过实现DriverMixin的子类，并多继承其和PersistentType，来获取稳定的持久化能力。
 
 该方案需要遵循以下标准：
-- 继承DriverMixin，并实现其get_store方法，get_store方法用来获取存储对象，并在其中提供资源回收释放等操作。
+- 继承DriverMixin，并实现其get_store方法，get_store方法用来获取存储驱动对象，并在其中提供资源回收释放等操作。
 - 对于需要集成存储对象的类，多继承DriverMixin的子类，以获取存储能力。
 - 对于需要使用存储对象的方法，使用conn_manager来装饰。
 下面让我们举个栗子：
 
 ### 定义DriverMixin的子类
 ```python
-from apistellar.persistence import DriverMixin, proxy
+from apistellar import DriverMixin, proxy, contextmanager
  
  
 class SqliteDriverMixin(DriverMixin):
@@ -88,3 +88,32 @@ class Article(PersistentType, SqliteDriverMixin):
         data = self.store.fetchone()
         ...
 ```
+### 灵活的DriverMixin
+DriverMixin在经过几次小迭代之后，已经变的相当灵活。其支持多继承，我们可以同时继承多个DriverMixin子类来获取多种服务的访问能力。多个DriverMixin协同工作时，会创建一个嵌套的proxy对象，通过上述的get_store的实现我们即可以看出这个效果。每个get_store都需要优先调用super()的get_store，这种调用方法保证了在多继承下所有get_store都会被执行，因此可以在层层代理之后获取所有被mixin的服务。
+### 支持异步的DriverMixin
+DriverMixin的异步能力要从以下两个方面来讲：
+- 业务类中方法是异步的，例如：
+
+```python
+class A(B, SqliteDriverMixin):
+    @conn_manager
+    async def find_one():
+        ...
+````
+find_one即可以是同步的，也可以是异步的，
+- get_store被实现成异步
+这种情况是由于我们可以需要在get_store通过异步的方式获取到要被mixin的服务，比如我们要创建一个mongo mixin， 但是mongo的地址是通过异步的方法获取的。这种情况下get_store只能被实现成一个异步生成器(python3.6+)
+```python
+class MongoDriverMixin(DriverMixin):
+    @classmethod
+    @contextmanager
+    async def get_store(cls, self_or_cls, **callargs):
+        addr = await get_addr()
+        from motor.motor_asyncio import AsyncIOMotorClient
+        yield AsyncIOMotorClient(addr)
+        
+```
+这种情况是被允许，但是要注意：
+  - contextmanager不再是python内置的，因为内置的不支持异步生成器。contextmanager要从apistellar从导入。
+  - 异步Mixin最好不要被其它Mixin继承，除非你可以理清mro顺序。
+  - 如果继承了异步Mixin创建业务类，那么其中的同步方法不能被conn_manager装饰。若装饰了，也不会有任何Mixin效果，还会收到警告。
