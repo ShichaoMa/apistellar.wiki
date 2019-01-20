@@ -1,7 +1,7 @@
 ### model的定义
 model通常被定义在模块根目录同名的文件中。
 
-apistellar提供了两个Type基类以供继承，Type和AsyncType，AsyncType提供了异步获取属性值的能力。稍后会介绍。
+apistellar提供了三个Type基类以供继承，Type、AsyncType和PersistentType，AsyncType提供了异步获取属性值的能力。稍后会介绍，PersistentType请看[model持久化方案](https://github.com/ShichaoMa/apistellar/wiki/model%E6%8C%81%E4%B9%85%E5%8C%96%E6%96%B9%E6%A1%88)。
 
 model用来定义稳定的数据模型， 并包含一些验证，如
 ```python
