@@ -228,6 +228,7 @@ path|path|是||传个地址|
 参数名|类型|是否必须|默认值|描述|示例
 :--|:--|:--|:--|:--|:--
 name|str|是||输入名字|`abcd`
+
 我们可能在上传文件时会使用`apistellar.FileStream`组件，如：
 ```python
     @post("/test/b")
@@ -243,6 +244,7 @@ name|str|是||输入名字|`abcd`
 参数名|类型|是否必须|默认值|描述|示例
 :--|:--|:--|:--|:--|:--
 `file1`, `file2`, ...|file|是||这一个文件流|
+
 模型是可以用于form接参的，如：
 ```python
     @post("/check")
@@ -261,6 +263,7 @@ name|str|是||输入名字|`abcd`
 参数名|类型|是否必须|默认值|描述|示例
 :--|:--|:--|:--|:--|:--
 article|blog.article.article.Article|是|||`{"title": "xxx"}`
+
 注意，由于模型的接参机制是针对所有请求体的，所以`Content-Type=application/json`的请求也会被处理，因此`:type article: form`必须指定。否则，文档会被被识别为json请求体。
 ### json请求体:
 对于主打RESTful API应用程序开发的apistellar，post json请求体的情况应该是最常见的，如：
