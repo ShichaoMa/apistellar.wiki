@@ -2,28 +2,38 @@ service通常定义在模块根目录的service.py中。
 
 service用来编写复杂的业务逻辑，这一个service的完整例子
 ```python
-class ArticleService(Service):
-    # 注入属性
-    cuter = inject << Cuter
-    code = inject << Code
-    sqlite = inject << Sqlite
-    settings = inject << FrozenSettings
+import os
+import asyncio
+import zipfile
+import markdown
+import html2text
 
+from io import BytesIO
+from concurrent.futures import ThreadPoolExecutor
+from apistellar import FileResponse, Service, inject, SettingsMixin
+
+from .article import Article
+from ..lib.html_cut import Cuter
+from .article_exporter import ArticleExporter
+from ..utils import get_cut_file_name, project_path, \
+    get_id, format_articles, get_image
+
+
+class ArticleService(Service, SettingsMixin):
     def __init__(self):
-        self.executor = ProcessPoolExecutor()
+        # 之前cutter使用注入的方式实现，感觉被过度设计了
+        self.cuter = Cuter(
+            self.settings.get("PHANTOMJS_PATH"),
+            os.path.join(project_path, "cut_html.js"))
+        self.executor = ThreadPoolExecutor()
 
-    def _repl(self, mth, current_url):
-        url = mth.group(1)
-        if not url.startswith("/cut"):
-            return url
-        parts = urlparse(url)
-        params = dict(p.split("=", 1) for p in parts.query.split("&"))
-        return urljoin(current_url, get_cut_file_name("", **params).strip("/"))
-
-    def check_code(self, code):
-        return code == self.code
-
-    async def get(self, article):
+    async def get(self, id):
+        """
+        获取文章对象，并渲染文章正文
+        :param id:
+        :return:
+        """
+        article = Article(id=id)
         await article.load()
         format_article_body = markdown.markdown(
             article.article,
@@ -34,38 +44,18 @@ class ArticleService(Service):
         return article
 
     async def export(self, article_list, code, url):
+        """
+        导出文章或文章列表，生成压缩包
+        :param article_list:
+        :param code:
+        :param url:
+        :return:
+        """
         zip_file = BytesIO()
         zf = zipfile.ZipFile(zip_file, "w")
         for article in article_list:
-            ext = "md"
-            if article.id == "me":
-                if not self.check_code(code):
-                    return {"error": True}
-                from html.parser import unescape
-                from weasyprint import HTML
-                from urllib.parse import urlparse, urljoin
-                html = markdown.markdown(
-                    article.article, extensions=['markdown.extensions.extra'])
-                html = unescape(html)
+            zf.writestr(*await ArticleExporter(article, code, url).export())
 
-                html = '<div class="markdown-body">%s</div>' % re.sub(
-                    r'(?<=src\=")(.+?)(?=")',
-                    partial(self._repl, current_url=url)
-                    , html)
-                loop = asyncio.get_event_loop()
-                buffer = await loop.run_in_executor(
-                    None, partial(HTML(string=html).write_pdf, stylesheets=[
-                        os.path.join(project_path, "static/css/pdf.css")]))
-                ext = "pdf"
-            else:
-                buffer = "\n".join(
-                    [article.article,
-                     "[comment]: <tags> (%s)" % article.tags,
-                     "[comment]: <description> (%s)" % article.description,
-                     "[comment]: <title> (%s)" % article.title,
-                     "[comment]: <author> (%s)" % article.author,
-                ]).encode()
-            zf.writestr("%s.%s" % (article.title, ext),  buffer)
         zf.close()
         zip_file.seek(0)
         body = zip_file.read()
@@ -73,25 +63,47 @@ class ArticleService(Service):
         return FileResponse(body, filename=f"{get_id()}.zip")
 
     async def modify(self, article, img_url):
+        """
+        修改文章
+        :param article:
+        :param img_url:
+        :return:
+        """
         h2t = html2text.HTML2Text()
         h2t.ignore_links = False
         h2t.ignore_images = False
         article.article = "[comment]: <image> (![](%s))\n%s" % (
             img_url, h2t.handle(article.article)
-        ),
+        )
         await article.update()
 
     async def update(self, article):
+        """
+        更新文章
+        :param article:
+        :return:
+        """
         await article.update()
 
     async def delete(self, article):
+        """
+        删除文章
+        :param article:
+        :return:
+        """
         await article.remove()
 
-    async def about(self, article, id):
+    async def about(self, id):
+        """
+        返回或者生成关于我和我的联系方式文章模板
+        :param id:
+        :return:
+        """
+        article = Article()
         await article.load(id=id)
         if not article:
             article.id = id
-            article.author = self.settings.AUTHOR
+            article.author = self.settings.get("AUTHOR")
             article.tags = [id]
             article.description = id
             article.feature = False
@@ -108,14 +120,20 @@ class ArticleService(Service):
         return article
 
     async def show(self, searchField, _from, size, fulltext):
-        Article.init(sqlite=self.sqlite)
+        """
+        首页展示
+        :param searchField:
+        :param _from:
+        :param size:
+        :param fulltext:
+        :return:
+        """
         articles = await Article.search(
-            searchField, _from=_from, size=size,
-            fulltext=fulltext == "true", show=True)
-
+            searchField, _from=_from, size=size, fulltext=fulltext, show=True)
         feature_articles = await Article.search(
             searchField, _from=_from, size=size,
-            fulltext=fulltext == "true", feature=True, show=True)
+            fulltext=fulltext, feature=True, show=True)
+
         tags = [article.tags for article in
                 await Article.load_list(None, projection=["tags"], show=True)]
         count = len(tags)
@@ -131,6 +149,15 @@ class ArticleService(Service):
                      sorted(tags.items(), key=lambda x: x[1], reverse=True)]}
 
     async def cut(self, url, top, left, width, height):
+        """
+        按指定位置尺寸切网页
+        :param url:
+        :param top:
+        :param left:
+        :param width:
+        :param height:
+        :return:
+        """
         save_name = get_cut_file_name(
             project_path, url, top, left, width, height)
         loop = asyncio.get_event_loop()
@@ -141,12 +168,5 @@ class ArticleService(Service):
         return save_name
 
 ```
-重点关注一下最开始的那几行特殊形式的代码
-```python
-cuter = inject << Cuter
-code = inject << Code
-sqlite = inject << Sqlite
-settings = inject << FrozenSettings
-```
-Service同样也是一个component，我们可以通过这种语法来动态注入一些属性。
+Service是一个component，我们可以通过这种语法来动态注入一些属性。
 可以重写service的__init__方法，并在初始化对象时，加入一些有用参数。service创建对象是隐式完成的，我们使用时直接注入就可以。
