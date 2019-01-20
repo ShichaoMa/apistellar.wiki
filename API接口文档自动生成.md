@@ -88,73 +88,6 @@ class Article(PersistentType, SqliteDriverMixin, SettingsMixin):
 需要注意的一点是，当字段的default属性等于一个工厂函数时，在生成文档时默认值一栏会被填充为工厂的返回值。
 
 ## 接口定义
-### 3. 测试
-#### URL: /a/{+path}
-#### 方法: POST
-
-#### 查询参数:
-参数名|类型|是否必须|默认值|描述|示例
-:--|:--|:--|:--|:--|:--
-a|int|是|||`1`
-b|int|是|||`2`
-
-#### 路径参数:
-参数名|类型|是否必须|默认值|描述|示例
-:--|:--|:--|:--|:--|:--
-path|path|是||传个地址|
-
-#### 表单参数:
-参数名|类型|是否必须|默认值|描述|示例
-:--|:--|:--|:--|:--|:--
-name|str|是||输入地址|`abcd`
-
-#### json请求体
-
-##### 请求描述
-post过来的参数集合
-
-##### 模型类型
-```blog.article.article.Article```
-
-
-##### 请求示例
-
-
-###### 示例1
-
-```json
-        {"a": 1}
-```
-
-
-###### 示例2
-
-```json
-        {"ab": 1}
-```
-
-
-
-#### 返回信息
-##### 返回类型
-```{"code": xx, "data": typing.List[blog.article.article.Article], "message": "xx"}```
-
-
-
-##### 返回示例
-
-
-```json
-        {"code": 0, "data": {"a": 1}}
-```
-
-
-
-#### 返回响应码
-响应码|描述
-:--|:--
-0|返回成功
-
 
 接口定义部分描述了每个接口的具体信息，其中包括url、method、查询参数、路径参数、表单参数、json请求体、返回信息、返回响应码等模块。url和method一目了然，下面将分别介绍以上模块。
 ### 查询参数
@@ -218,7 +151,7 @@ b|int|是|||`2`
 path|path|是||传个地址|
 
 ### 表单参数
-表单参数为form中的参数，其可能过指定`apistellar.FormParam`、`apistellar.FileStream`的形式接参。如：
+表单参数为form中的参数，其可通过指定`apistellar.FormParam`、`apistellar.FileStream`的形式接参。如：
 ```python
     @post("/a/{+path}")
     def test(self, name: FormParam):
@@ -270,8 +203,8 @@ name|str|是||输入名字|`abcd`
 article|blog.article.article.Article|是|||`{"title": "xxx"}`
 
 注意，由于模型的接参机制是针对所有请求体的，所以`Content-Type=application/json`的请求也会被处理，因此`:type article: form`必须指定。否则，文档会被被识别为json请求体。
-### json请求体:
-对于主打RESTful API应用程序开发的apistellar，post json请求体的情况应该是最常见的，如：
+### json请求体
+对于主打RESTful API WEB程序开发的apistellar，post json请求体的情况应该是最常见的，如：
 ```python
     @post("/a/{+path}")
     def test(self, data: http.RequestData):
