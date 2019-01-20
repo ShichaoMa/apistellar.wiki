@@ -1,55 +1,72 @@
-controller通常定义在模块根目录__init__.py中。
+controller通常定义在模块根目录controller.py中。
 
-controller层主要定义了对外的接口，由于model的创建被抽象到了component，所以controller层相对比较简单。
+controller层主要定义了对外的接口。
 ```python
 @route("", name="article")
-class ArticleController(Controller):
+class ArticleController(Controller, SettingsMixin):
+    """
+    文章相关的api
+    """
+    def __init__(self):
+        # 通过在controller中初始化service会失去service的注入功能，
+        # service全局唯一，无法随请求的改变而改变。
+        # 但好处是不用每次请求重新创建service对象了。
+        # 对于不需要注入属性能service可以使用此方案。
+        self.service = ArticleService()
 
     @get("/import")
-    async def _import(app: App,
-                article: Article,
-                session: Session):
+    async def _import(self, app: App, session: Session):
+        """
+        导入文章
+        :param app:
+        :param session:
+        :return: 导入文章页面
+        """
         if not session.get("login"):
             return app.render_template("login.html", ref="import")
         else:
-            return app.render_template("import.html", success="", **article.to_json())
+            return app.render_template("import.html", success="")
 
     @post("/check")
-    async def check(app: App,
-                article: Article,
-                username: FormParam,
-                password: FormParam,
-                ref: FormParam,
-                settings: FrozenSettings,
-                session: Session):
-        if username == settings.USERNAME and password == settings.PASSWORD:
+    async def check(self,
+                    app: App,
+                    article: Article,
+                    username: FormParam,
+                    password: FormParam,
+                    ref: FormParam,
+                    session: Session) -> str:
+        """
+        检查用户名和密码是否正确
+        :param app:
+        :param article:
+        :ex article:
+        ```json
+        {"title": "xxx"}
+        ```
+        :type article: form
+        :param username: 用户名
+        :ex username: `test`
+        :param password: 密码
+        :ex password: `12345`
+        :param ref: 从哪里跳过来的
+        :param session:
+        :return: 返回网页
+        """
+        # article由于没有经过format会带有多余的信息
+        if username == self.settings["USERNAME"] and \
+                password == self.settings["PASSWORD"]:
             session["login"] = f'{username}:{password}'
-            if hasattr(article, "id"):
+            if ref == "edit" and hasattr(article, "id"):
                 article = await article.load()
+            if ref:
+                return app.render_template(
+                    f"{ref}.html", success="", **article.to_dict())
+            else:
+                return redirect(app.reverse_url("view:welcome:index"))
+        else:
             return app.render_template(
-                f"{ref}.html", success="", ref=ref, **article.to_json())
-        else:
-            return app.render_template("login.html", ref=ref, **article.to_json())
+                "login.html", **article.to_dict())
 
-    @get('/load')
-    async def load(username: FormParam,
-             password: FormParam,
-             settings: FrozenSettings,
-             session: Session):
-        if username == settings.USERNAME and password == settings.PASSWORD:
-            session["login"] = f'{username}:{password}'
-            return {"result": 1}
-        else:
-            return {"result": 0}
-
-    @post("/upload")
-    async def upload(app: App,
-               article: Article,
-               session: Session):
-        if not session.get("login"):
-            return app.render_template("login.html", ref="import")
-        await article.save()
-        return app.render_template("import.html", success="success")
 ```
 controller中使用了两种装饰器方法
 
