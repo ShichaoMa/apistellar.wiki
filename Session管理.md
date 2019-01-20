@@ -2,34 +2,41 @@
 
 通过apistellar构建的项目，session是可以被直接注入的：
 ```python
+from apistar import http, App
+from apistellar.helper import redirect, return_wrapped
+from apistellar import Controller, route, get, post, \
+    Session, FormParam, SettingsMixin, require, UrlEncodeForm, MultiPartForm
+
+from .article import Article
+from blog.utils import project_path, decode
+from .service import ArticleService
+
+
 @route("", name="article")
-class ArticleController(Controller):
+class ArticleController(Controller, SettingsMixin):
+    """
+    文章相关的api
+    """
+    def __init__(self):
+        # 通过在controller中初始化service会失去service的注入功能，
+        # service全局唯一，无法随请求的改变而改变。
+        # 但好处是不用每次请求重新创建service对象了。
+        # 对于不需要注入属性能service可以使用此方案。
+        self.service = ArticleService()
 
     @get("/import")
-    async def _import(app: App,
-                article: Article,
-                session: Session):
+    async def _import(self, app: App, session: Session):
+        """
+        导入文章
+        :param app:
+        :param session:
+        :return: 导入文章页面
+        """
         if not session.get("login"):
             return app.render_template("login.html", ref="import")
         else:
-            return app.render_template("import.html", success="", **article.to_dict())
+            return app.render_template("import.html", success="")
 
-    @post("/check")
-    async def check(app: App,
-                article: Article,
-                username: FormParam,
-                password: FormParam,
-                ref: FormParam,
-                settings: FrozenSettings,
-                session: Session):
-        if username == settings.USERNAME and password == settings.PASSWORD:
-            session["login"] = f'{username}:{password}'
-            if hasattr(article, "id"):
-                article = await article.load()
-            return app.render_template(
-                f"{ref}.html", success="", ref=ref, **article.to_dict())
-        else:
-            return app.render_template("login.html", ref=ref, **article.to_dict())
 ```
 我们可以像使用flask中的session一样使用被注入的session。
 session的一些参数可以在settings.py中配置。
