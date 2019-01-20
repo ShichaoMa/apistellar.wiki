@@ -149,3 +149,224 @@ post过来的参数集合
 响应码|描述
 :--|:--
 0|返回成功
+
+
+接口定义部分描述了每个接口的具体信息，其中包括url、method、查询参数、路径参数、表单参数、json请求体、返回信息、返回响应码等模块。url和method一目了然，下面将分别介绍其它模块。
+### 查询参数
+查询参数是指一次请求，URL `?`号后面的参数如?a=1&b=2，通过在handler中指定`http.QueryParam`或`http.QueryParams`类型，来自动生成查询参数表格。如：
+```python
+    @get("/")
+    def index(self, app: App, path: QueryParam) -> str:
+        """
+        首页
+        :param app:
+        :param path: 子路径
+        :ex path:
+        `"/article?a=3"`
+```
+上述handler在定义时指定了一个查询参数path，文档生成器会解析上述参数列表及注释生成如下文档：
+#### URL: /
+#### 方法: GET
+
+#### 查询参数:
+参数名|类型|是否必须|默认值|描述|示例
+:--|:--|:--|:--|:--|:--
+path|str|是||子路径|`"/article?a=3"`
+
+而当handler在定义时使用了`http.QueryParams`时，如：
+```python
+    @post("/a/{+path}")
+    def test(self, b: http.QueryParams, path: str):
+        """
+        测试
+        :param b: 测试QueryParams
+        :ex b:
+        ```json
+        {"a": 1, "b": 2}
+        ```
+        """
+```
+文档生成器会解析注释中的json，将其分解成两个参数分别描述其性质。如：
+
+#### URL: /a/{+path}
+#### 方法: POST
+
+#### 查询参数:
+参数名|类型|是否必须|默认值|描述|示例
+:--|:--|:--|:--|:--|:--
+a|int|是|||`1`
+b|int|是|||`2`
+
+### 路径参数
+路径参数决定了handler将从URL中提取部分路径做为参数。如：
+```python
+    @post("/a/{+path}")
+    def test(self, path: str):
+        """
+        测试
+        :param path: 传个地址
+```
+文档生成器会生成如下文档：
+#### 路径参数:
+参数名|类型|是否必须|默认值|描述|示例
+:--|:--|:--|:--|:--|:--
+path|path|是||传个地址|
+
+### 表单参数
+表单参数为form中的参数，其可能过指定`apistellar.FormParam`、`apistellar.FileStream`的形式接参。如：
+```python
+    @post("/a/{+path}")
+    def test(self, name: FormParam):
+        """
+        测试
+        :param name: 输入名字
+        :ex name: `abcd`
+
+```
+其渲染出来的文档如下：
+#### 表单参数:
+参数名|类型|是否必须|默认值|描述|示例
+:--|:--|:--|:--|:--|:--
+name|str|是||输入名字|`abcd`
+我们可能在上传文件时会使用`apistellar.FileStream`组件，如：
+```python
+    @post("/test/b")
+    def test(self, stream: FileStream):
+        """
+
+        :param stream: 这一个文件流
+        :return:
+        """
+```
+其渲染出来的文档如下：
+#### 表单参数:
+参数名|类型|是否必须|默认值|描述|示例
+:--|:--|:--|:--|:--|:--
+`file1`, `file2`, ...|file|是||这一个文件流|
+模型是可以用于form接参的，如：
+```python
+    @post("/check")
+    async def check(self, article: Article):
+        """
+        检查用户名和密码是否正确
+        :param article:
+        :ex article:
+        ```json
+        {"title": "xxx"}
+        ```
+        :type article: form
+```
+其渲染出来的文档如下：
+#### 表单参数:
+参数名|类型|是否必须|默认值|描述|示例
+:--|:--|:--|:--|:--|:--
+article|blog.article.article.Article|是|||`{"title": "xxx"}`
+注意，由于模型的接参机制是针对所有请求体的，所以`Content-Type=application/json`的请求也会被处理，因此`:type article: form`必须指定。否则，文档会被被识别为json请求体。
+### json请求体:
+对于主打RESTful API应用程序开发的apistellar，post json请求体的情况应该是最常见的，如：
+```python
+    @post("/a/{+path}")
+    def test(self, data: http.RequestData):
+        """
+        测试
+        :param data: post过来的参数集合
+        :ex data:
+        ```json
+        {"a": 1}
+        ```
+        :ex data:
+        ```json
+        {"ab": 1}
+        ```
+        """
+```
+其渲染出来的文档如下：
+
+#### json请求体
+
+##### 请求描述
+post过来的参数集合
+
+
+
+##### 请求示例
+
+
+###### 示例1
+
+```json
+        {"a": 1}
+```
+
+
+###### 示例2
+
+```json
+        {"ab": 1}
+```
+与上节类似，模型是可以用于json接参的，如：
+```python
+    @post("/a/{+path}")
+    def test(self, data: Article):
+        """
+        测试
+        :param data: post过来的参数集合
+        """
+```
+渲染出的来的文档如下：
+#### json请求体
+
+##### 请求描述
+post过来的参数集合
+
+##### 模型类型
+blog.article.article.Article
+
+
+我们可以从模型定义部分找到相应的模型来了解模型约束。
+### 返回信息
+通过返回类型及注释可以生成用于描述返回信息的文档，如：
+```python
+    @post("/a/{+path}")
+    @return_wrapped(error_info={1: "错误1", 2: "错误2"})
+    def test(self, data: Article) -> typing.List[Article]:
+        """
+        测试
+        :param data: post过来的参数集合
+        :ex data:
+        ```json
+        {"a": 1}
+        ```
+        :ex data:
+        ```json
+        {"ab": 1}
+        ```
+        :return:
+        ```json
+        {"code": 0, "data": {"a": 1}}
+        ```
+        """
+        return [data]
+```
+通过`:return:`来定义返回示例，` -> typing.List[Article]`指明了返回类型，`@return_wrapped()`存在的意义在于为返回值增加一层响应码信息，默认增加的格式为`{"code": 0, "data": 返回值}`，通过关键字参数`success_key_name`可以改变返回值的key名称`data`，通过关键字参数`success_code`可以改变成功时的响应码`0`，同时装饰器还支持`error_info`关键字参数，其指向一个异常响应码和异常信息的字典，其存在的意义仅是用来生成返回码信息。下面是一个返回描述示例：
+#### 返回信息
+##### 返回类型
+{"code": 0, "data": typing.List[blog.article.article.Article], "message": "xx"}
+
+
+
+##### 返回示例
+
+
+```json
+        {"code": 0, "data": {"a": 1}}
+```
+
+
+
+#### 返回响应码
+响应码|描述
+:--|:--
+0|返回成功
+1|错误1
+2|错误2
