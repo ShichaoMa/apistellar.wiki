@@ -41,10 +41,12 @@ user、group 已创建。
 ➜  erp find . -print | sed -e 's;[^/]*/;|____;g;s;____|; |;g'
 .
 |____group
+| |____controller.py
 | |____service.py
 | |______init__.py
 |______init__.py
 |____user
+| |____controller.py
 | |____service.py
 | |______init__.py
 ```
@@ -62,8 +64,6 @@ optional arguments:
   -h, --help            show this help message and exit
   -t TEMPLATES, --templates TEMPLATES
                         模板路径.
-  -d DRIVER, --driver DRIVER
-                        驱动 eg：pymongo:MongoClient
   -n NAME, --name NAME  models名称
   -p PATH, --path PATH  所属服务路径 eg: article/comment
   -a, --async           是否拥有异步获取属性的能力
@@ -79,13 +79,14 @@ group 已创建。
 | |____group.py
 |______init__.py
 |____user
+| |____controller.py
 | |____service.py
 | |____user.py
 | |______init__.py
 ```
 一个包含两个服务模块的项目就创建好了。
 
-打开user/\_\_init\_\_.py
+打开user/controller.py
 ```
 from apistar import http
 from apistellar import Controller, route, get, post
