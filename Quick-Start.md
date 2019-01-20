@@ -107,43 +107,8 @@ from .user import User
 class UserController(Controller):
 
     @get("/")
-    def hello(user: User):
-        return {"hello": user["name"]}
-```
-打开user/user.py
-```
-from apistellar import Type, validators, ModelFactory, inject
-
-
-class User(Type):
-    id = validators.Integer()
-    name = validators.String()
-    created_at = validators.DateTime()
-    updated_at = validators.DateTime()
-
-
-class UserFactory(ModelFactory):
-    model = User
-    async def product(self) -> User:
-        return User()
-```
-我们修改product函数
-```
-from apistellar import Type, validators, ModelFactory, inject
-from apistar import http
-
-
-class User(Type):
-    id = validators.Integer()
-    name = validators.String()
-    created_at = validators.DateTime()
-    updated_at = validators.DateTime()
-
-
-class UserFactory(ModelFactory):
-    model = User
-    async def product(self, name: http.QueryParam) -> User:
-        return User(name=name)
+    def hello(name: http.QueryParam):
+        return {"hello": name}
 ```
 执行以下命令
 ```
