@@ -7,7 +7,7 @@ Python 3.6.5 (default, Apr  5 2018, 11:02:32)
 Type 'copyright', 'credits' or 'license' for more information
 IPython 6.4.0 -- An enhanced Interactive Python. Type '?' for help.
 
-In [1]: from apistar.http import http
+In [1]: from apistar import http
 In [2]: from blog.article.article import Article
 # 创建一个Mocker对象
 In [3]: mocker = Mocker()
