@@ -12,7 +12,7 @@ In [2]: from blog.article.article import Article
 # 创建一个Mocker对象
 In [3]: mocker = Mocker()
 # 添加mock，可以多次添加
-In [4]: mocker.add_mock(http.RequestData, , {"title": "24424"})
+In [4]: mocker.add_mock(http.RequestData, {"title": "24424"})
 # mock
 In [5]: mock(mocker)
 注入一个article对象
