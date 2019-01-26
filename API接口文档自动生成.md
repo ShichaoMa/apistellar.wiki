@@ -27,10 +27,10 @@ optional arguments:
 - -l为生成的文档所在路径。
 - -p为controller解析器类对应的路径，通过`module.class`的形式指定，一般来说使用默认解析器即可。
 # 展示
-在创建完文档之后，我们可以在指定文档路径下找到以`name`命名的文档文件夹, 如[blog-api文档](https://github.com/ShichaoMa/blog/tree/master/docs/blog-api%E6%96%87%E6%A1%A3)
+在创建完文档之后，我们可以在指定文档路径下找到以`name`命名的文档文件夹, 如[blog-api文档](https://github.com/ShichaoMa/blog/tree/master/docs/我的博客API文档)
 以每个controller为单位各自生成一个文档文件夹及文档文件，md和html格式各一份。同时还会在根目录生成一个index文件，用来索引文档。index.html会被自动打开，接下来我们就可以浏览文档了。
 # 文档组成
-接下来我们将以[blog-api文档](https://github.com/ShichaoMa/blog/blob/master/docs/blog-api%E6%96%87%E6%A1%A3/article/%E6%96%87%E7%AB%A0%E7%9B%B8%E5%85%B3%E7%9A%84api.md)为例来讲解文档的语法及生成规范。
+接下来我们将以[blog-api文档](https://github.com/ShichaoMa/blog/blob/master/docs/我的博客API文档/article/%E6%96%87%E7%AB%A0%E7%9B%B8%E5%85%B3%E7%9A%84api.md)为例来讲解文档的语法及生成规范。
 
 apistellar项目API文档主要分主两大部分：模型定义和接口定义
 ## 1.模型定义
