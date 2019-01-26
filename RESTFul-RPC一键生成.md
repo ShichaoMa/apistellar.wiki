@@ -50,60 +50,74 @@ class Blog(Welcome, Article):
 各模块类中定义了具体的调用逻辑，如`welcome.py`：
 ```python
 # 欢迎页 PRC调用
-import re
+# 欢迎页 PRC调用
 import typing
 
+from apistellar.helper import register
 from aiohttp import ClientSession, FormData
 from apistellar.helper import RestfulApi
-from apistellar.helper import register, path_repl
 
 
 class Welcome(RestfulApi):
     # 这个url会被连接上域名和注册的endpoint之后注入到方法中使用。
     url = None  # type: str
+    session = None  # type: ClientSession
 
-    @register("/")
+    @register("/", conn_timeout=10)
     async def index(self, path: str=None, cookies: dict=None):
-        url = self.url
+        params = dict()
+        if path is not None:
+            params["path"] = path
+        resp = await self.session.get(self.url, params=params)
+        return await resp.read()
 
-        async with ClientSession(
-                conn_timeout=10, read_timeout=20, cookies=cookies) as session:
-            params = dict()
-            if path is not None:
-                params["path"] = path
-            resp = await session.get(url, params=params)
-            return await resp.read()
-
-    @register("/upload_image")
+    @register("/upload_image", conn_timeout=10)
     async def upload_image(self, form_fields: typing.List[dict], cookies: dict=None):
-        url = self.url
+        data = FormData()
+        for meta in form_fields:
+            data.add_field(meta["name"],
+                           meta["value"],
+                           filename=meta.get("filename"),
+                           content_type=meta.get("content_type"))
+        resp = await self.session.post(self.url, data=data)
+        return await resp.read()
 
-        async with ClientSession(
-                conn_timeout=10, read_timeout=20, cookies=cookies) as session:
-            data = FormData()
-            for meta in form_fields:
-                data.add_field(meta["name"],
-                               meta["value"],
-                               filename=meta.get("filename"),
-                               content_type=meta.get("content_type"))
-            resp = await session.post(url, data=data)
-            return await resp.read()
-
-    @register("/a/{b}/{+path}")
+    @register("/a/{b}/{+path}", conn_timeout=10, have_path_params=True)
     async def a_b_path(self, path_params: dict, cookies: dict=None):
-        url = re.sub('{([^}]*)}', path_repl, self.url).format(**path_params)
-
-        async with ClientSession(
-                conn_timeout=10, read_timeout=20, cookies=cookies) as session:
-            resp = await session.post(url)
-            return await resp.read()
+        resp = await self.session.post(self.url)
+        return await resp.read()
 ```
 驱动是使用aiohttp实现的，可以通过自定义task继承于APIRenderTask来实现不同的客户端。
 ## 驱动的用法
 实例化驱动对象之后，可直接调用各接口方法
-### 参数解释
-- http协议中的查询参数是以VARARGS(位置参数)的形式存在的，类型限定为字符串
-- http协议中的Form表单是以字典列表的形式存在的，参数名为`form_fields`
-- http协议中的json请求体是以字典的形式存在的，参数名为`json`
-- restful的路径参数是以字典的形式存在的，参数名为`path_params`
-- 同时还增加了一个关键字参数cookies，类型为字典，用来增加基于cookie的session认证。
+### 注册机制
+每个接口方法都使用register来完成访问地址的组装和session对象的初时化，随后会被添加到self中。
+register装饰器有以下几个参数可以设置：
+- url: 对应的服务端的endpoint
+- path: 在返回的响应数据中，如果是json格式，有用数据位置如`data.value`对应{"data": {"value": "有用的数据"}}，非json不需要填写。
+- error_check: 在返回的响应数据中，如果是json格式，用来检查该json是否有效的回调函数，一般会配合响应码来检查。
+- conn_timeout: 连接超时时间
+- read_timeout: buffer读取(下载)的最大时间
+- have_path_param: 是否有restful风格的路径参数
+register的参数传递会在一键生成时根据命令行参数或解析出来的接口信息来生成。
+### 接口参数说明
+- http协议中的查询参数是以位置参数的形式存在的，类型限定为字符串。
+- http协议中的Form表单是以字典列表的形式存在的，参数名为`form_fields`。
+- http协议中的json请求体是以字典的形式存在的，参数名为`json`。
+- restful的路径参数是以字典的形式存在的，参数名为`path_params`。由于组装url是在register装饰器中实现的，所以需要path_params没有被接口直接用到，但还是需要传入的。
+- 同时还增加了一个关键字参数cookies，类型为字典，用来增加基于cookie的session认证。由于session初始化是在register装饰器中实现的，所以虽然cookie没有被接口函数直接用到，但还是需要传入的。
+### 走一个
+```ipython
+(blog) ➜  docs git:(master) ✗ apistar-console
+f^[[A
+Python 3.6.5 (default, Jan 16 2019, 22:47:44)
+Type 'copyright', 'credits' or 'license' for more information
+IPython 6.4.0 -- An enhanced Interactive Python. Type '?' for help.
+
+In [1]: from blog import Blog
+
+In [2]: blog = Blog("127.0.0.1", 8000)
+
+In [3]: await(blog.a_b_path({"b": 10, "path": "a/b/c/d"}))
+Out[3]: b'null'
+```
