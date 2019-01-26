@@ -105,3 +105,5 @@ register的参数传递会在一键生成时根据命令行参数或解析出来
 - http协议中的json请求体是以字典的形式存在的，参数名为`json`。
 - restful的路径参数是以字典的形式存在的，参数名为`path_params`。由于组装url是在register装饰器中实现的，所以需要path_params没有被接口直接用到，但还是需要传入的。
 - 同时还增加了一个关键字参数cookies，类型为字典，用来增加基于cookie的session认证。由于session初始化是在register装饰器中实现的，所以虽然cookie没有被接口函数直接用到，但还是需要传入的。
+### 更多示例
+[blog](https://github.com/ShichaoMa/blog/blob/master/docs/blog)
