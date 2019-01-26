@@ -50,7 +50,6 @@ class Blog(Welcome, Article):
 各模块类中定义了具体的调用逻辑，如`welcome.py`：
 ```python
 # 欢迎页 PRC调用
-# 欢迎页 PRC调用
 import typing
 
 from apistellar.helper import register
