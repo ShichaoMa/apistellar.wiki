@@ -25,7 +25,7 @@ optional arguments:
 - -t为使用的模板路径，一般来说使用默认模板即可。
 - -m为项目包地址，如我的博客项目，在项目根目录，通过`pip install -e .`安装之后，blog作为一个模块被安装到了python可搜索路径下，所以`-m blog`就可以指定为其生成文档。
 - -l为生成的文档所在路径。
-- -p为controller解析器类对应的路径，通过`module.class`的形式指定，一般来说使用默认解析器即可。
+- -p为controller解析器类对应的路径，通过`module:class`的形式指定，一般来说使用默认解析器即可。
 # 展示
 在创建完文档之后，我们可以在指定文档路径下找到以`name`命名的文档文件夹, 如[blog-api文档](https://github.com/ShichaoMa/blog/tree/master/docs/我的博客API文档)
 以每个controller为单位各自生成一个文档文件夹及文档文件，md和html格式各一份。同时还会在根目录生成一个index文件，用来索引文档。index.html会被自动打开，接下来我们就可以浏览文档了。
